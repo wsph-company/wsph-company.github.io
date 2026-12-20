@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WSPH Company — Портал реестра</title>
+  <style>
+    :root {
+      --bg: #0c0d0f;
+      --panel: #131518;
+      --panel-2: #181b20;
+      --line: #272c35;
+      --text: #e6e9ef;
+      --muted: #9aa3b2;
+      --danger: #b44343;
+      --warn: #b58938;
+      --ok: #3f8f6b;
+      --mono: "Consolas", "SFMono-Regular", Menlo, Monaco, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 13, 15, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      mix-blend-mode: screen;
+    }
+
+    .brand-wordmark {
+      height: 34px;
+      width: auto;
+      object-fit: contain;
+      mix-blend-mode: screen;
+    }
+
+    .brand-fallback {
+      display: none;
+      flex-direction: column;
+      font-family: var(--mono);
+    }
+
+    .brand-fallback strong { font-size: 16px; letter-spacing: 0.14em; }
+    .brand-fallback span { font-size: 11px; color: var(--muted); }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      background: var(--panel);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(63, 143, 107, 0.7);
+    }
+
+    .nav-strip {
+      border-top: 1px solid #1b1f27;
+      background: #0f1114;
+    }
+
+    .nav-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn:hover { background: #1e232b; color: var(--text); }
+    .nav-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #15181d 0%, #101216 100%);
+      padding: 32px 28px;
+      margin-bottom: 22px;
+    }
+
+    .hero-kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: 0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 780px;
+      color: #c2c9d4;
+      font-size: 15px;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .hub-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .hub-card:hover {
+      border-color: #5a6578;
+      background: var(--panel-2);
+    }
+
+    .hub-card .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .hub-card h3 { margin: 0; font-size: 17px; }
+    .hub-card p { margin: 0; font-size: 13.5px; color: #b9c1ce; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 21px;
+      font-family: var(--mono);
+      letter-spacing: 0.06em;
+    }
+
+    .section-head span {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 9px 12px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #5b6678;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--panel-2);
+    }
+
+    button:hover { background: #222730; border-color: #465061; }
+    button.primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 700;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-media {
+      height: 150px;
+      background: #090a0c;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .expunged-box {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: #c86d6d;
+      border: 1px dashed rgba(200, 109, 109, 0.45);
+      padding: 8px 12px;
+      background: rgba(180, 67, 67, 0.08);
+    }
+
+    .card-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border: 1px solid var(--line);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .cls-1 { border-color: #3f8f6b; color: #84d3b0; }
+    .cls-2 { border-color: #4f7fa8; color: #9ac6eb; }
+    .cls-3 { border-color: #b58938; color: #e5be73; }
+    .cls-4 { border-color: #c4623b; color: #f09e7d; }
+    .cls-5 { border-color: #b44343; color: #eb8c8c; }
+    .cls-6 { border-color: #8c5cb5; color: #c7a2e8; }
+
+    .card-title { margin: 0; font-size: 17px; }
+    .card-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .card-text { margin: 0; font-size: 13.5px; color: #c6cdd8; }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #1e222a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .panel h3 {
+      margin: 0 0 10px;
+      font-family: var(--mono);
+      font-size: 15px;
+      letter-spacing: 0.05em;
+    }
+
+    .panel ul, .panel ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      color: #c6cdd8;
+      font-size: 14px;
+    }
+
+    .panel li { margin-bottom: 6px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .empty {
+      border: 1px dashed var(--line);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 13px;
+      grid-column: 1 / -1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 17px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" data-go="hub">
+        <img src="WSPH-char.png" alt="WSPH Logo" class="brand-logo" onerror="this.style.display='none';" />
+        <img src="WSPH_3.webp" alt="WSPH" class="brand-wordmark" onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='flex';" />
+        <div id="brandFallback" class="brand-fallback">
+          <strong>WSPH COMPANY</strong>
+          <span>WATCH. SECURE. PRESERVE. HOLD.</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="status-pill">
+          <span class="dot"></span>
+          <span id="roleBadge">ГОСТЬ / ЧТЕНИЕ</span>
+        </div>
+        <button id="authBtn">Вход / Совет</button>
+      </div>
+    </div>
+
+    <nav class="nav-strip">
+      <div class="nav-inner" id="mainNav">
+        <button class="nav-btn active" data-go="hub">Хаб</button>
+        <button class="nav-btn" data-go="subjects">Реестр субъектов</button>
+        <button class="nav-btn" data-go="products">Продукция WSPH</button>
+        <button class="nav-btn" data-go="factions">Подразделения</button>
+        <button class="nav-btn" data-go="protocols">Протоколы</button>
+        <button class="nav-btn" data-go="drafts">Приём донесений</button>
+        <button class="nav-btn" data-go="archive">Архив / Хронология</button>
+        <button class="nav-btn" data-go="about">О портале и нормы</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ХАБ -->
+    <section id="view-hub" class="view active">
+      <div class="hero">
+        <div class="hero-kicker">УЗЕЛ РАСПРЕДЕЛЕНИЯ • WSPH-STATIC-01</div>
+        <h1>Добро пожаловать на портал WSPH Company</h1>
+        <p>
+          Единая рабочая точка доступа к реестру субъектов, внутренним разработкам,
+          структуре подразделений, протоколам сдерживания и архиву хронологии.
+          Записи формируются в сухом служебном формате без художественного наполнения.
+        </p>
+      </div>
+
+      <div class="hub-grid">
+        <article class="hub-card" data-go="subjects">
+          <span class="tag">РАЗДЕЛ 01 • ГЛАВНЫЙ РЕЕСТР</span>
+          <h3>Реестр субъектов</h3>
+          <p>Поиск, фильтры по организациям и классам (I–VI), заглушки [DATA EXPUNGED] и просмотр досье.</p>
+        </article>
+        <article class="hub-card" data-go="products">
+          <span class="tag">РАЗДЕЛ 02 • СНАБЖЕНИЕ</span>
+          <h3>Продукция WSPH</h3>
+          <p>Амнезион, Деменциоцин (и подвиды), а также разработки фонда для внутренних задач компании.</p>
+        </article>
+        <article class="hub-card" data-go="factions">
+          <span class="tag">РАЗДЕЛ 03 • СТРУКТУРА</span>
+          <h3>Подразделения и фракции</h3>
+          <p>WSPH, СИОС, PMC Protect, Golden Hand Marauders, Order of Knights and Wolves.</p>
+        </article>
+        <article class="hub-card" data-go="protocols">
+          <span class="tag">РАЗДЕЛ 04 • РЕГЛАМЕНТ</span>
+          <h3>Протоколы и директивы</h3>
+          <p>Уровни допуска, режимы изоляции, коды тревоги и стандарты удаления данных.</p>
+        </article>
+        <article class="hub-card" data-go="drafts">
+          <span class="tag">РАЗДЕЛ 05 • ЧЕРНОВИКИ</span>
+          <h3>Приём донесений</h3>
+          <p>Форма внесения и обкатки новых записей в локальном хранилище до переноса в основной канон.</p>
+        </article>
+        <article class="hub-card" data-go="archive">
+          <span class="tag">РАЗДЕЛ 06 • ХРОНОЛОГИЯ</span>
+          <h3>Архив / Хронология</h3>
+          <p>Лог версий реестра, изменений статусов и инцидентов, утверждаемых Советом.</p>
+        </article>
+        <article class="hub-card" data-go="about">
+          <span class="tag">РАЗДЕЛ 07 • НОРМЫ</span>
+          <h3>О портале и правила</h3>
+          <p>Легенда узла, правила площадки и стандарт описания субъектов (анти-Мэри-Сью).</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- РЕЕСТР СУБЪЕКТОВ (ПУСТОЙ СТАРТ) -->
+    <section id="view-subjects" class="view">
+      <div class="section-head">
+        <h2>РЕЕСТР СУБЪЕКТОВ</h2>
+        <span id="subjectCounter">ЗАПИСЕЙ: 0</span>
+      </div>
+
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Поиск по коду, наименованию, сектору или организации..." />
+        <select id="classFilter">
+          <option value="ALL">Все классы (I–VI)</option>
+          <option value="1">Класс I</option>
+          <option value="2">Класс II</option>
+          <option value="3">Класс III</option>
+          <option value="4">Класс IV</option>
+          <option value="5">Класс V</option>
+          <option value="6">Класс VI</option>
+        </select>
+        <button data-go="drafts" class="primary">+ Добавить запись</button>
+      </div>
+
+      <div id="orgFilters" class="filters"></div>
+      <div id="subjectsGrid" class="grid"></div>
+    </section>
+
+    <!-- ПРОДУКЦИЯ WSPH -->
+    <section id="view-products" class="view">
+      <div class="section-head">
+        <h2>РЕЕСТР ПРОДУКЦИИ WSPH</h2>
+        <span>ВНУТРЕННЕЕ СНАБЖЕНИЕ</span>
+      </div>
+      <div class="grid" id="productsGrid"></div>
+    </section>
+
+    <!-- ПОДРАЗДЕЛЕНИЯ -->
+    <section id="view-factions" class="view">
+      <div class="section-head">
+        <h2>ПОДРАЗДЕЛЕНИЯ И ФРАКЦИИ</h2>
+        <span>5 КОНТУРОВ</span>
+      </div>
+      <div class="grid">
+        <div class="panel"><h3>WSPH (Global)</h3><p class="card-text">Глобальная управляющая структура, координация филиалов и общий контроль реестра.</p></div>
+        <div class="panel"><h3>СИОС (RU)</h3><p class="card-text">Региональный контур наблюдения, изоляции и архивирования на русском направлении.</p></div>
+        <div class="panel"><h3>PMC Protect</h3><p class="card-text">Частный силовой подрядчик: охрана периметра, сопровождение грузов и зачистка зон.</p></div>
+        <div class="panel"><h3>Golden Hand Marauders</h3><p class="card-text">Внешняя нелегальная группа, фиксируемая в отчётах по фактам перехвата объектов и снабжения.</p></div>
+        <div class="panel"><h3>Order of Knights and Wolves</h3><p class="card-text">Закрытая фракция с собственной иерархией и расхождением по архивной хронологии.</p></div>
+      </div>
+    </section>
+
+    <!-- ПРОТОКОЛЫ -->
+    <section id="view-protocols" class="view">
+      <div class="section-head">
+        <h2>ПРОТОКОЛЫ И ДИРЕКТИВЫ</h2>
+        <span>БАЗОВЫЙ СВОД</span>
+      </div>
+      <div class="panel">
+        <h3>Коды состояния</h3>
+        <ul>
+          <li><strong>ШТАТНЫЙ:</strong> контур стабилен, доступ по уровню допуска.</li>
+          <li><strong>ОГРАНИЧЕННЫЙ:</strong> частичная блокировка архивов, выдача только по запросу Совета.</li>
+          <li><strong>ИЗОЛЯЦИЯ:</strong> физический карантин сектора, медиа-файлы переводятся в <code>[DATA EXPUNGED]</code>.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Стандарт удаления данных</h3>
+        <p class="card-text">Отсутствие подтверждённого фотоматериала или запрет куратора автоматически заменяют медиа-слот карточки на заглушку <code>[DATA EXPUNGED]</code>.</p>
+      </div>
+    </section>
+
+    <!-- ПРИЁМ ДОНЕСЕНИЙ -->
+    <section id="view-drafts" class="view">
+      <div class="section-head">
+        <h2>ПРИЁМ ДОНЕСЕНИЙ (ЧЕРНОВИКИ)</h2>
+        <span>ЛОКАЛЬНОЕ ХРАНИЛИЩЕ</span>
+      </div>
+      <div class="panel">
+        <p id="draftGateNotice" class="card-text" style="margin-bottom:14px;"></p>
+        <form id="draftForm" class="form-grid">
+          <div class="field">
+            <label>Организация</label>
+            <select id="fOrg">
+              <option value="WSPH">WSPH</option>
+              <option value="СИОС">СИОС</option>
+              <option value="PMC Protect">PMC Protect</option>
+              <option value="Golden Hand Marauders">Golden Hand Marauders</option>
+              <option value="Order of Knights and Wolves">Order of Knights and Wolves</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Класс (1–6)</label>
+            <select id="fClass">
+              <option value="1">1 — Класс I</option>
+              <option value="2">2 — Класс II</option>
+              <option value="3">3 — Класс III</option>
+              <option value="4">4 — Класс IV</option>
+              <option value="5">5 — Класс V</option>
+              <option value="6">6 — Класс VI</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Код объекта</label>
+            <input id="fCode" type="text" placeholder="WSPH-0001" required />
+          </div>
+          <div class="field">
+            <label>Статус</label>
+            <input id="fStatus" type="text" value="Сдерживается" required />
+          </div>
+          <div class="field full">
+            <label>Наименование</label>
+            <input id="fName" type="text" required placeholder="Краткое техническое название" />
+          </div>
+          <div class="field">
+            <label>Сектор / Филиал</label>
+            <input id="fSector" type="text" placeholder="Филиал-01" />
+          </div>
+          <div class="field">
+            <label>Медиа (URL или имя файла; пусто = [DATA EXPUNGED])</label>
+            <input id="fImage" type="text" placeholder="Оставьте пустым для заглушки" />
+          </div>
+          <div class="field full">
+            <label>Описание</label>
+            <textarea id="fSummary" rows="3" required placeholder="Краткая сводка без художественных оборотов."></textarea>
+          </div>
+          <div class="field full">
+            <label>Ограничения / уязвимости / протокол</label>
+            <textarea id="fProtocol" rows="3" required placeholder="Условия сдерживания, триггеры, лимиты, риски."></textarea>
+          </div>
+          <div class="field full" style="flex-direction:row; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <button type="button" id="clearLocalBtn">Очистить локальные записи</button>
+            <button type="submit" class="primary">Сохранить черновик в реестр</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- АРХИВ -->
+    <section id="view-archive" class="view">
+      <div class="section-head">
+        <h2>АРХИВ / ХРОНОЛОГИЯ</h2>
+        <span>ЖУРНАЛ ВЕРСИЙ</span>
+      </div>
+      <div class="panel" id="archiveList">
+        <p class="card-text">v1.0 — Развёртывание пустого каркаса портала WSPH Company. Реестр субъектов готов к первичному наполнению.</p>
+      </div>
+    </section>
+
+    <!-- О ПОРТАЛЕ И НОРМЫ -->
+    <section id="view-about" class="view">
+      <div class="section-head">
+        <h2>О ПОРТАЛЕ И НОРМЫ</h2>
+        <span>УРОВЕНЬ ДОСТУПА: LEVEL-5</span>
+      </div>
+      <div class="panel">
+        <h3>Техническая легенда узла</h3>
+        <p class="card-text">Портал <strong>WSPH Company</strong> функционирует как статический узел распределения отчётности. Основной канон закрепляется администратором (общий совет WSPH / CEO) в исходном коде репозитория. Черновики и сессия входа на данном этапе хранятся локально в браузере (<code>localStorage</code>).</p>
+      </div>
+      <div class="panel">
+        <h3>Правила сайта (краткий свод)</h3>
+        <ol>
+          <li>Только сухой служебный стиль: без сленга, мемов и меты.</li>
+          <li>Изменения канона вносятся только с фиксацией версии в «Архиве / Хронологии».</li>
+          <li>Неподтверждённые или отсутствующие изображения маркируются как <code>[DATA EXPUNGED]</code>.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>Норма описания субъекта (анти-Мэри-Сью)</h3>
+        <ul>
+          <li>Обязательно указываются <strong>ограничения и уязвимости</strong> (энергозатраты, триггеры, радиус, условия отказа).</li>
+          <li>Запрещены «абсолютная неуязвимость», «всемогущество» и ничем не обоснованная сюжетная броня.</li>
+          <li>Обязательные поля карточки: код, класс (I–VI), статус, сектор, краткая сводка и протокол сдерживания.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модалка досье -->
+  <div id="viewModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="viewTitle">ДОСЬЕ</h2>
+        <button id="closeViewBtn">Закрыть</button>
+      </div>
+      <div id="viewBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Модалка входа / админа -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h2>ДОСТУП В УЗЕЛ</h2>
+        <button id="closeAuthBtn">Закрыть</button>
+      </div>
+      <p class="card-text" style="margin-bottom:12px;">
+        Локальная сессия администратора (на GitHub Pages нет сервера, поэтому ключ хранится только в вашем браузере).
+      </p>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Профиль</label>
+        <input id="authLogin" type="text" value="WSPH" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap;">
+        <button id="logoutBtn">Выйти (Гость)</button>
+        <button id="loginAdminBtn" class="primary">Войти как WSPH (LEVEL-5)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUBJECTS_KEY = "wsph_subjects_v2";
+    const AUTH_KEY = "wsph_admin_session_v2";
+
+    const ORGS = ["ALL", "WSPH", "СИОС", "PMC Protect", "Golden Hand Marauders", "Order of Knights and Wolves"];
+    const CLASS_LABELS = { 1: "Класс I", 2: "Класс II", 3: "Класс III", 4: "Класс IV", 5: "Класс V", 6: "Класс VI" };
+
+    const PRODUCTS = [
+      {
+        code: "WSPH-PRD-01",
+        name: "Амнезион",
+        type: "Препарат коррекции памяти",
+        desc: "Внутренняя разработка WSPH Company для избирательного подавления нежелательных воспоминаний у свидетелей и персонала после инцидентов."
+      },
+      {
+        code: "WSPH-PRD-02",
+        name: "Деменциоцин (и подвиды)",
+        type: "Специальная серия препаратов",
+        desc: "Семейство составов для направленной дезориентации и когнитивной блокировки. Реестр подвидов пополняется Советом WSPH."
+      }
+    ];
+
+    let state = {
+      view: "hub",
+      org: "ALL",
+      cls: "ALL",
+      query: "",
+      isAdmin: localStorage.getItem(AUTH_KEY) === "WSPH",
+      subjects: loadSubjects()
+    };
+
+    function loadSubjects() {
+      try {
+        const raw = localStorage.getItem(SUBJECTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSubjects() {
+      try { localStorage.setItem(SUBJECTS_KEY, JSON.stringify(state.subjects)); } catch {}
+    }
+
+    function esc(s = "") {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function switchView(viewId) {
+      state.view = viewId;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll("#mainNav .nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.go === viewId);
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function updateAuthUI() {
+      const badge = document.getElementById("roleBadge");
+      const notice = document.getElementById("draftGateNotice");
+      if (state.isAdmin) {
+        badge.textContent = "WSPH / CEO • LEVEL-5";
+        notice.innerHTML = "Активен профиль администратора <strong>WSPH (LEVEL-5)</strong>. Добавление черновиков разрешено.";
+      } else {
+        badge.textContent = "ГОСТЬ / ЧТЕНИЕ";
+        notice.innerHTML = "Вы в режиме чтения. Для внесения черновиков войдите через кнопку <strong>«Вход / Совет»</strong> в шапке.";
+      }
+    }
+
+    function renderOrgFilters() {
+      const el = document.getElementById("orgFilters");
+      el.innerHTML = ORGS.map(o => `
+        <button class="chip ${state.org === o ? "active" : ""}" data-org="${esc(o)}">
+          ${o === "ALL" ? "Все подразделения" : esc(o)}
+        </button>
+      `).join("");
+      el.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.org = btn.dataset.org;
+          renderOrgFilters();
+          renderSubjects();
+        });
+      });
+    }
+
+    function renderSubjects() {
+      const q = state.query.trim().toLowerCase();
+      const list = state.subjects.filter(r => {
+        const mOrg = state.org === "ALL" || r.org === state.org;
+        const mCls = state.cls === "ALL" || String(r.cls) === String(state.cls);
+        const hay = `${r.code} ${r.name} ${r.org} ${r.sector || ""} ${r.summary}`.toLowerCase();
+        return mOrg && mCls && (!q || hay.includes(q));
+      });
+
+      document.getElementById("subjectCounter").textContent = `ЗАПИСЕЙ: ${list.length} / ${state.subjects.length}`;
+      const grid = document.getElementById("subjectsGrid");
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">Реестр субъектов пуст. Новые записи добавляются через вкладку «Приём донесений».</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(r => {
+        const clsNum = Math.min(6, Math.max(1, Number(r.cls) || 1));
+        const media = r.image
+          ? `<img src="${esc(r.image)}" alt="${esc(r.code)}" onerror="this.parentElement.innerHTML='<div class=&quot;expunged-box&quot;>[DATA EXPUNGED]</div>';" />`
+          : `<div class="expunged-box">[DATA EXPUNGED]</div>`;
+        return `
+          <article class="card">
+            <div class="card-media">${media}</div>
+            <div class="card-body">
+              <div class="meta-row">
+                <strong>${esc(r.code)}</strong>
+                <span class="badge cls-${clsNum}">${CLASS_LABELS[clsNum]}</span>
+              </div>
+              <h3 class="card-title">${esc(r.name)}</h3>
+              <div class="card-sub">${esc(r.org)} • ${esc(r.status)}</div>
+              <p class="card-text">${esc(r.summary)}</p>
+              <div class="card-footer">
+                <span>${esc(r.sector || "СЕКТОР НЕ УКАЗАН")}</span>
+                <button type="button" data-open="${esc(r.id)}">Досье</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-open]").forEach(b => {
+        b.addEventListener("click", () => {
+          const rec = state.subjects.find(x => x.id === b.dataset.open);
+          if (!rec) return;
+          document.getElementById("viewTitle").textContent = `${rec.code} — ${rec.name}`;
+          document.getElementById("viewBody").innerHTML = `
+            <div class="card-sub">${esc(rec.org)} | ${CLASS_LABELS[rec.cls] || "Класс I"} | ${esc(rec.status)}</div>
+            <div><strong>Сектор:</strong> ${esc(rec.sector || "—")}</div>
+            <div><strong>Описание:</strong><br/>${esc(rec.summary)}</div>
+            <div><strong>Ограничения и протокол:</strong><br/>${esc(rec.protocol || "—")}</div>
+          `;
+          document.getElementById("viewModal").classList.add("open");
+        });
+      });
+    }
+
+    function renderProducts() {
+      document.getElementById("productsGrid").innerHTML = PRODUCTS.map(p => `
+        <article class="card">
+          <div class="card-body">
+            <div class="meta-row">
+              <strong>${esc(p.code)}</strong>
+              <span class="badge">${esc(p.type)}</span>
+            </div>
+            <h3 class="card-title">${esc(p.name)}</h3>
+            <p class="card-text">${esc(p.desc)}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    document.querySelectorAll("[data-go]").forEach(el => {
+      el.addEventListener("click", () => switchView(el.dataset.go));
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.query = e.target.value;
+      renderSubjects();
+    });
+
+    document.getElementById("classFilter").addEventListener("change", e => {
+      state.cls = e.target.value;
+      renderSubjects();
+    });
+
+    document.getElementById("closeViewBtn").addEventListener("click", () => {
+      document.getElementById("viewModal").classList.remove("open");
+    });
+
+    document.getElementById("authBtn").addEventListener("click", () => {
+      document.getElementById("authModal").classList.add("open");
+    });
+
+    document.getElementById("closeAuthBtn").addEventListener("click", () => {
+      document.getElementById("authModal").classList.remove("open");
+    });
+
+    document.getElementById("loginAdminBtn").addEventListener("click", () => {
+      localStorage.setItem(AUTH_KEY, "WSPH");
+      state.isAdmin = true;
+      updateAuthUI();
+      document.getElementById("authModal").classList.remove("open");
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(AUTH_KEY);
+      state.isAdmin = false;
+      updateAuthUI();
+      document.getElementById("authModal").classList.remove("open");
+    });
+
+    document.getElementById("clearLocalBtn").addEventListener("click", () => {
+      localStorage.removeItem(SUBJECTS_KEY);
+      state.subjects = [];
+      renderSubjects();
+    });
+
+    document.getElementById("draftForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!state.isAdmin) {
+        document.getElementById("authModal").classList.add("open");
+        return;
+      }
+      state.subjects.unshift({
+        id: `sub-${Date.now()}`,
+        org: document.getElementById("fOrg").value,
+        cls: Number(document.getElementById("fClass").value) || 1,
+        code: document.getElementById("fCode").value.trim(),
+        status: document.getElementById("fStatus").value.trim(),
+        name: document.getElementById("fName").value.trim(),
+        sector: document.getElementById("fSector").value.trim(),
+        image: document.getElementById("fImage").value.trim(),
+        summary: document.getElementById("fSummary").value.trim(),
+        protocol: document.getElementById("fProtocol").value.trim()
+      });
+      saveSubjects();
+      e.target.reset();
+      renderSubjects();
+      switchView("subjects");
+    });
+
+    updateAuthUI();
+    renderOrgFilters();
+    renderSubjects();
+    renderProducts();
+  </script>
+</body>
+</html>
